@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Kariera 2.0 – Symulator Rynku Pracy</title>
+    <style>
+        /* ---------- ZMIENNE MOTYWÓW ---------- */
+        :root {
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #475569;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border: #e2e8f0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --danger: #dc2626;
+            --radius: 14px;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body.dark {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --border: #334155;
+            --shadow: 0 4px 16px rgba(0,0,0,0.4);
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+        }
+
+        /* ---------- RESET ---------- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- NAGŁÓWEK ---------- */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            color: var(--accent);
+        }
+
+        .logo span {
+            color: var(--text);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.45rem 0.7rem;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.1s;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .btn-icon:hover {
+            background: var(--border);
+        }
+
+        .btn-icon:active {
+            transform: scale(0.95);
+        }
+
+        .btn-icon.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* ---------- NAWIGACJA ZAKŁADEK ---------- */
+        nav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex: 0 0 auto;
+            padding: 0.9rem 1.2rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.2s, border-color 0.2s;
+            min-height: 48px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* ---------- GŁÓWNA ZAWARTOŚĆ ---------- */
+        main {
+            flex: 1;
+            padding: 1rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- KARTY ---------- */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            margin: 1rem 0 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .card p, .card li {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .card ul {
+            padding-left: 1.25rem;
+            margin: 0.5rem 0;
+        }
+
+        .card li {
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .stat-item {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 0.9rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-item .value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1.2;
+        }
+
+        .stat-item .label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
+
+        /* ---------- TABELA PORÓWNAWCZA ---------- */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 0.75rem 0.9rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg);
+            font-weight: 700;
+            color: var(--text);
+            position: sticky;
+            top: 0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        /* ---------- PRZYCISKI ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.7rem 1.2rem;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            min-height: 44px;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            min-height: 36px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        /* ---------- FORMULARZE ---------- */
+        input, textarea, select {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 0.95rem;
+            margin-top: 0.3rem;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        label {
+            display: block;
+            margin-top: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* ---------- KARUZELA OFERT ---------- */
+        .offer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .offer-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .offer-title {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .offer-badge {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-uop { background: #dbeafe; color: #1e40af; }
+        .badge-zlecenie { background: #fef3c7; color: #92400e; }
+        .badge-dzielo { background: #fce7f3; color: #9d174d; }
+        .badge-b2b { background: #e0e7ff; color: #3730a3; }
+
+        body.dark .badge-uop { background: #1e3a5f; color: #93c5fd; }
+        body.dark .badge-zlecenie { background: #4a3a0f; color: #fcd34d; }
+        body.dark .badge-dzielo { background: #4a1a30; color: #f9a8d4; }
+        body.dark .badge-b2b { background: #2a2a5a; color: #a5b4fc; }
+
+        .offer-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* ---------- PROGRESS BAR ---------- */
+        .progress-bar {
+            height: 10px;
+            background: var(--border);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 5px;
+            transition: width 0.4s ease;
+        }
+
+        /* ---------- POWIADOMIENIA ---------- */
+        .toast-container {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            width: min(90%, 400px);
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            font-size: 0.9rem;
+            color: var(--text);
+            animation: slideUp 0.3s ease;
+            pointer-events: auto;
+            text-align: center;
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.info { border-left: 4px solid var(--accent); }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- STOPKA ---------- */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 1.2rem 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: auto;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ---------- RESPONSYWNOŚĆ ---------- */
+        @media (max-width: 600px) {
+            header {
+                padding: 0.6rem 0.75rem;
+            }
+
+            .logo {
+                font-size: 1.05rem;
+            }
+
+            main {
+                padding: 0.75rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .tab-btn {
+                padding: 0.7rem 0.9rem;
+                font-size: 0.85rem;
+            }
+
+            .stat-item .value {
+                font-size: 1.3rem;
+            }
+
+            th, td {
+                padding: 0.6rem 0.7rem;
+                font-size: 0.82rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .header-controls {
+                gap: 0.3rem;
+            }
+
+            .btn-icon {
+                padding: 0.35rem 0.5rem;
+                font-size: 1rem;
+                min-width: 38px;
+                min-height: 38px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= NAGŁÓWEK ================= -->
+    <header>
+        <div class="logo">Kariera <span>2.0</span></div>
+        <div class="header-controls">
+            <button class="btn-icon" id="musicToggle" title="Muzyka w tle" aria-label="Włącz/wyłącz muzykę">🎵</button>
+            <button class="btn-icon" id="sfxToggle" title="Efekty dźwiękowe" aria-label="Włącz/wyłącz efekty dźwiękowe">🔊</button>
+            <button class="btn-icon" id="themeToggle" title="Tryb ciemny/jasny" aria-label="Przełącz tryb ciemny">🌙</button>
+        </div>
+    </header>
+
+    <!-- ================= NAWIGACJA ================= -->
+    <nav>
+        <button class="tab-btn active" data-tab="kariera">🎮 Kariera</button>
+        <button class="tab-btn" data-tab="umowy">📄 Umowy</button>
+        <button class="tab-btn" data-tab="statystyki">📊 Statystyki</button>
+        <button class="tab-btn" data-tab="wsparcie">🤝 Wsparcie</button>
+        <button class="tab-btn" data-tab="dokumenty">📝 Dokumenty</button>
+    </nav>
+
+    <!-- ================= GŁÓWNA ZAWARTOŚĆ ================= -->
+    <main>
+        <!-- ---------- ZAKŁADKA: KARIERA ---------- -->
+        <div class="tab-panel active" id="panel-kariera">
+            <div class="card">
+                <h2>🎮 Symulacja kariery</h2>
+                <p>Podejmuj decyzje, aplikuj na oferty i rozwijaj swoją karierę. Każda tura to jeden miesiąc.</p>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="value" id="gameMonth">1</div>
+                        <div class="label">Miesiąc</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value" id="gameSatisfaction">50</div>
+                        <div class="label">Satysfakcja</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value" id="gameSavings">2000</div>
+                        <div class="label">Oszczędności (zł)</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="gameProgress" style="width: 0%;"></div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="btnNextMonth">⏭️ Następny miesiąc</button>
+                    <button class="btn btn-secondary" id="btnResetGame">🔄 Resetuj grę</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📋 Dostępne oferty pracy</h2>
+                <div class="offer-list" id="offerList">
+                    <!-- Oferty generowane dynamicznie -->
+                </div>
+            </div>
+
+            <div class="card" id="interviewCard" style="display: none;">
+                <h2>💬 Rozmowa kwalifikacyjna</h2>
+                <p id="interviewQuestion"></p>
+                <div class="btn-group" id="interviewOptions"></div>
+            </div>
+        </div>
+
+        <!-- ---------- ZAKŁADKA: UMOWY ---------- -->
+        <div class="tab-panel" id="panel-umowy">
+            <div class="card">
+                <h2>📄 Porównanie typów umów</h2>
+                <p>Wybór formy zatrudnienia ma kluczowe znaczenie dla Twoich praw i obowiązków. Poniższa tabela opiera się na informatorze Państwowej Inspekcji Pracy (stan prawny: lipiec 2026 r.).[reference:0]</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cecha</th>
+                                <th>Umowa o pracę</th>
+                                <th>Umowa zlecenia</th>
+                                <th>Umowa o dzieło</th>
+                                <th>B2B / Samozatrudnienie</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Podporządkowanie</strong></td>
+                                <td>Tak – pracownik wykonuje pracę pod kierownictwem pracodawcy, w miejscu i czasie przez niego wyznaczonym.[reference:1]</td>
+                                <td>Częściowe – zleceniobiorca ma większą samodzielność, ale nie może swobodnie zastąpić się inną osobą (co do zasady).[reference:2]</td>
+                                <td>Brak – wykonawca działa samodzielnie, liczy się rezultat (dzieło).[reference:3]</td>
+                                <td>Brak – przedsiębiorca działa na własny rachunek i ryzyko.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Składki ZUS</strong></td>
+                                <td>Pełne (emerytalna, rentowa, chorobowa, wypadkowa).</td>
+                                <td>Częściowe (emerytalna, rentowa, wypadkowa; chorobowa dobrowolna).</td>
+                                <td>Co do zasady brak (umowa o dzieło nie jest tytułem do ubezpieczeń społecznych).</td>
+                                <td>Samodzielne opłacanie składek (m.in. preferencyjny ZUS przez pierwsze 24 miesiące).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Urlop wypoczynkowy</strong></td>
+                                <td>Tak – 20 lub 26 dni w zależności od stażu pracy.</td>
+                                <td>Nie przysługuje.</td>
+                                <td>Nie przysługuje.</td>
+                                <td>Nie przysługuje (urlop to przerwa w prowadzeniu działalności).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ochrona PIP</strong></td>
+                                <td>Pełna ochrona wynikająca z Kodeksu pracy.</td>
+                                <td>Ograniczona – PIP może skontrolować, czy umowa cywilnoprawna nie jest w rzeczywistości umową o pracę.[reference:4]</td>
+                                <td>Brak ochrony pracowniczej.</td>
+                                <td>Brak ochrony pracowniczej.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Minimalne wynagrodzenie</strong></td>
+                                <td>Tak – gwarantowane minimalne wynagrodzenie za pracę.</td>
+                                <td>Tak – gwarantowana minimalna stawka godzinowa.</td>
+                                <td>Nie – strony ustalają wynagrodzenie swobodnie.</td>
+                                <td>Nie – wynagrodzenie zależy od umowy z kontrahentem.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.85rem;">⚠️ <strong>Ważne:</strong> O rodzaju umowy nie decyduje jej tytuł, lecz sposób wykonywania pracy. Jeśli praca jest wykonywana jak praca pracownika (podporządkowanie, określone miejsce i czas), powinna być zawarta umowa o pracę.[reference:5]</p>
+            </div>
+        </div>
+
+        <!-- ---------- ZAKŁADKA: STATYSTYKI ---------- -->
+        <div class="tab-panel" id="panel-statystyki">
+            <div class="card">
+                <h2>📊 Rynek pracy w liczbach (2026)</h2>
+                <p>Dane pochodzą z Głównego Urzędu Statystycznego (GUS).</p>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="value">5,8%</div>
+                        <div class="label">Stopa bezrobocia rejestrowanego (lipiec 2026)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value">6,1%</div>
+                        <div class="label">Stopa bezrobocia (marzec 2026)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value">9,5%</div>
+                        <div class="label">Stopa bezrobocia w woj. podkarpackim (marzec 2026)</div>
+                    </div>
+                </div>
+                <h3>Stopa bezrobocia rejestrowanego w 2026 r. (miesiąc po miesiącu)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Miesiąc</th>
+                                <th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>VI</th><th>VII</th><th>VIII</th><th>IX</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Stopa (%)</strong></td>
+                                <td>6,0</td><td>6,1</td><td>6,1</td><td>6,0</td><td>5,9</td><td>5,8</td><td>5,8</td><td>5,8</td><td>5,8</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin-top: 0.75rem; font-size: 0.85rem;">Źródło: GUS, „Stopa bezrobocia rejestrowanego w latach 1990–2026”.[reference:6]</p>
+                <h3>Trendy demograficzne</h3>
+                <ul>
+                    <li>Liczba ludności Polski systematycznie spada – w 2026 r. ok. <strong>37,2 mln</strong> osób.</li>
+                    <li>Utrzymuje się ujemny przyrost naturalny, co w perspektywie lat wpływa na kurczenie się zasobów pracy.</li>
+                    <li>Starzenie się społeczeństwa zwiększa zapotrzebowanie na usługi opiekuńcze i zdrowotne.</li>
+                </ul>
+                <p style="font-size: 0.85rem; margin-top: 0.5rem;">Źródło: GUS – dane demograficzne.</p>
+            </div>
+        </div>
+
+        <!-- ---------- ZAKŁADKA: WSPARCIE ---------- -->
+        <div class="tab-panel" id="panel-wsparcie">
+            <div class="card">
+                <h2>🤝 Formy wsparcia ze strony państwa i instytucji</h2>
+                <p>W Polsce istnieje wiele narzędzi wspierających osoby poszukujące pracy, planujące przekwalifikowanie się lub rozpoczynające działalność gospodarczą.</p>
+
+                <h3>🏛️ Publiczne Służby Zatrudnienia (PUP / WUP)</h3>
+                <ul>
+                    <li><strong>Szkolenia</strong> – co do zasady bezpłatne dla uczestników; możliwe pokrycie kosztów egzaminów, materiałów i dojazdów.[reference:7]</li>
+                    <li><strong>Staże</strong> – szansa na zdobycie doświadczenia zawodowego.</li>
+                    <li><strong>Prace interwencyjne</strong> – zatrudnienie subsydiowane przez urząd pracy.[reference:8]</li>
+                    <li><strong>Roboty publiczne</strong> – dla osób długotrwale bezrobotnych.</li>
+                    <li><strong>Dofinansowanie podjęcia działalności gospodarczej</strong> – jednorazowe środki na start własnej firmy.[reference:9]</li>
+                    <li><strong>Refundacja kosztów wyposażenia lub doposażenia stanowiska pracy</strong> – dla pracodawców tworzących nowe miejsca pracy.[reference:10]</li>
+                </ul>
+                <p style="font-size: 0.85rem;">Źródło: Ministerstwo Rodziny, Pracy i Polityki Społecznej – „Katalog podstawowych form pomocy na rok 2026”.[reference:11]</p>
+
+                <h3>♿ PFRON – wsparcie osób z niepełnosprawnościami</h3>
+                <ul>
+                    <li><strong>Dofinansowanie na rozpoczęcie działalności gospodarczej</strong> – nawet <strong>75 000 zł</strong> dla osoby z orzeczeniem o niepełnosprawności, zarejestrowanej w urzędzie pracy jako bezrobotna lub poszukująca pracy.[reference:12]</li>
+                    <li>Środki można przeznaczyć na rozpoczęcie działalności gospodarczej, rolniczej lub wniesienie wkładu do spółdzielni socjalnej.[reference:13]</li>
+                </ul>
+                <p style="font-size: 0.85rem;">Źródło: PFRON – komunikaty regionalne (2026).[reference:14]</p>
+
+                <h3>🏢 Organizacje pozarządowe i fundacje</h3>
+                <ul>
+                    <li><strong>Fundacja Rozwoju Kompetencji i Przedsiębiorczości PROAKTYWNI</strong> – projekt „Rozwiń SKRZYDŁA” oferujący płatne staże i wsparcie w znalezieniu pracy.[reference:15]</li>
+                    <li><strong>Fundacja Pro Omnis</strong> – projekt „Aktywne włączenie społeczne – KIS” skierowany m.in. do osób długotrwale bezrobotnych.[reference:16]</li>
+                    <li><strong>Fundacja Digital University</strong> – program stypendialny „Uniwersytet Sukcesu” obejmujący budowanie profilu na LinkedIn, symulacje rozmów kwalifikacyjnych i praktyczne wskazówki dotyczące poszukiwania pracy.[reference:17]</li>
+                    <li><strong>Fundacja Aktywizacja</strong> – ogólnopolska organizacja wspierająca osoby z niepełnosprawnościami w znalezieniu zatrudnienia.</li>
+                </ul>
+                <p style="font-size: 0.85rem;">Źródło: Publiczne Służby Zatrudnienia – baza projektów i organizacji (2026).[reference:18]</p>
+            </div>
+        </div>
+
+        <!-- ---------- ZAKŁADKA: DOKUMENTY ---------- -->
+        <div class="tab-panel" id="panel-dokumenty">
+            <div class="card">
+                <h2>📝 Kreator dokumentów aplikacyjnych</h2>
+                <p>Dobre CV i list motywacyjny to podstawa. Skorzystaj z poniższych wskazówek i stwórz dokument, który przyciągnie uwagę rekrutera.</p>
+
+                <h3>📄 CV – kluczowe elementy</h3>
+                <ul>
+                    <li><strong>Dane kontaktowe</strong> – imię, nazwisko, telefon, e-mail, link do LinkedIn lub portfolio.</li>
+                    <li><strong>Podsumowanie zawodowe</strong> – 2–3 zdania o Twoich najważniejszych kompetencjach i celach.</li>
+                    <li><strong>Doświadczenie zawodowe</strong> – odwrotnie chronologicznie (od najnowszego); konkretne osiągnięcia, nie tylko obowiązki.</li>
+                    <li><strong>Wykształcenie</strong> – kierunek, uczelnia, lata.</li>
+                    <li><strong>Umiejętności</strong> – twarde (np. programy, języki) i miękkie (np. praca zespołowa).</li>
+                    <li><strong>Klauzula RODO</strong> – zgoda na przetwarzanie danych.</li>
+                </ul>
+
+                <h3>✉️ List motywacyjny – struktura</h3>
+                <p>List motywacyjny to rozwinięcie CV. Musi być napisany do <strong>konkretnego pracodawcy</strong> i stanowiska.[reference:19]</p>
+                <ul>
+                    <li><strong>Wstęp</strong> – podaj stanowisko, o które się ubiegasz, i zwróć się do konkretnej osoby (jeśli znasz nazwisko).[reference:20]</li>
+                    <li><strong>Rozwinięcie</strong> – przekonaj, że jesteś idealnym kandydatem. Podawaj konkretne przykłady: zamiast „mam doświadczenie w zarządzaniu”, napisz „zarządzałem 10-osobową grupą”.[reference:21]</li>
+                    <li><strong>Zakończenie</strong> – wyraź chęć spotkania na rozmowie kwalifikacyjnej i podaj listę załączników.[reference:22]</li>
+                </ul>
+                <p style="font-size: 0.85rem;">Źródło: Zielona Linia – „List motywacyjny, który Cię wyróżni” (stan prawny: luty 2026).[reference:23]</p>
+
+                <h3>💼 Portfolio – jak je zbudować?</h3>
+                <ul>
+                    <li>Zbierz swoje najlepsze projekty (z pracy, studiów, działalności społecznej).</li>
+                    <li>Opisz każdy projekt: cel, Twoja rola, wykorzystane narzędzia, rezultat.</li>
+                    <li>Dodaj certyfikaty, ukończone kursy, publikacje.</li>
+                    <li>Umieść portfolio online (np. własna strona, GitHub, Behance) i podaj link w CV.</li>
+                </ul>
+
+                <div class="card" style="margin-top: 1rem; background: var(--bg);">
+                    <h3>🧪 Szybki generator listu motywacyjnego</h3>
+                    <label for="genPosition">Stanowisko, o które się ubiegasz:</label>
+                    <input type="text" id="genPosition" placeholder="np. Specjalista ds. marketingu">
+                    <label for="genCompany">Nazwa firmy:</label>
+                    <input type="text" id="genCompany" placeholder="np. ABC Sp. z o.o.">
+                    <label for="genSkill">Twój najmocniejszy atut (konkretnie):</label>
+                    <input type="text" id="genSkill" placeholder="np. zarządzałem 10-osobowym zespołem sprzedaży">
+                    <button class="btn btn-primary" id="btnGenerateLetter" style="margin-top: 0.75rem;">📄 Wygeneruj szkic</button>
+                    <div id="generatedLetter" style="margin-top: 1rem; font-size: 0.9rem; white-space: pre-wrap; background: var(--surface); padding: 1rem; border-radius: 10px; border: 1px solid var(--border); display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= STOPKA ================= -->
+    <footer>
+        <p>Autor gry: <strong>Damian Kita</strong> – <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer">https://linktr.ee/kitadamian</a></p>
+        <p style="margin-top: 0.4rem; font-size: 0.8rem;">Gra edukacyjna. Dane oparte na źródłach: GUS, PIP, PFRON, MRPiPS, Zielona Linia. Stan prawny: 2026.</p>
+    </footer>
+
+    <!-- ================= POWIADOMIENIA ================= -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ================= SKRYPT ================= -->
+    <script>
+        // ============================================================
+        // 1. STAN APLIKACJI I PREFERENCJE
+        // ============================================================
+        const state = {
+            darkMode: localStorage.getItem('darkMode') === 'true' || false,
+            musicOn: localStorage.getItem('musicOn') === 'true' || false,
+            sfxOn: localStorage.getItem('sfxOn') !== 'false', // domyślnie włączone
+            currentTab: 'kariera',
+            // Stan gry
+            game: {
+                month: 1,
+                satisfaction: 50,
+                savings: 2000,
+                maxMonths: 12,
+                currentOffers: [],
+                activeInterview: null,
+                employed: false,
+                job: null,
+            }
+        };
+
+        // ============================================================
+        // 2. OBSŁUGA MOTYWU
+        // ============================================================
+        const themeToggle = document.getElementById('themeToggle');
+
+        function applyTheme() {
+            if (state.darkMode) {
+                document.body.classList.add('dark');
+                themeToggle.textContent = '☀️';
+            } else {
+                document.body.classList.remove('dark');
+                themeToggle.textContent = '🌙';
+            }
+            localStorage.setItem('darkMode', state.darkMode);
+        }
+
+        themeToggle.addEventListener('click', () => {
+            state.darkMode = !state.darkMode;
+            applyTheme();
+            playSound('click');
+        });
+
+        applyTheme();
+
+        // ============================================================
+        // 3. OBSŁUGA DŹWIĘKU (Web Audio API)
+        // ============================================================
+        let audioCtx = null;
+        let musicGain = null;
+        let musicInterval = null;
+        let isMusicPlaying = false;
+
+        function initAudio() {
+            if (audioCtx) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                musicGain = audioCtx.createGain();
+                musicGain.gain.value = 0.08;
+                musicGain.connect(audioCtx.destination);
+            } catch (e) {
+                console.warn('Web Audio API nie jest wspierane.', e);
+            }
+        }
+
+        // Prosta sekwencja akordów (C-dur, A-moll, F-dur, G-dur)
+        const chordProgression = [
+            [261.63, 329.63, 392.00], // C
+            [220.00, 261.63, 329.63], // Am
+            [174.61, 220.00, 261.63], // F
+            [196.00, 246.94, 293.66]  // G
+        ];
+        let chordIndex = 0;
+
+        function playChord() {
+            if (!audioCtx || !musicGain || !state.musicOn) return;
+            const now = audioCtx.currentTime;
+            const chord = chordProgression[chordIndex % chordProgression.length];
+            chordIndex++;
+
+            chord.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.3, now + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+                osc.connect(gain);
+                gain.connect(musicGain);
+                osc.start(now);
+                osc.stop(now + 2.3);
+            });
+        }
+
+        function startMusic() {
+            initAudio();
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (isMusicPlaying) return;
+            isMusicPlaying = true;
+            playChord();
+            musicInterval = setInterval(playChord, 2500);
+        }
+
+        function stopMusic() {
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+            isMusicPlaying = false;
+        }
+
+        // Efekty dźwiękowe
+        function playSound(type) {
+            if (!state.sfxOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            switch (type) {
+                case 'click':
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                    break;
+                case 'success':
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                    break;
+                case 'error':
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.2);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                    break;
+                case 'notify':
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                    break;
+            }
+        }
+
+        // Kontrolki audio
+        const musicToggle = document.getElementById('musicToggle');
+        const sfxToggle = document.getElementById('sfxToggle');
+
+        function updateAudioButtons() {
+            musicToggle.classList.toggle('active', state.musicOn);
+            sfxToggle.classList.toggle('active', state.sfxOn);
+        }
+
+        musicToggle.addEventListener('click', () => {
+            state.musicOn = !state.musicOn;
+            localStorage.setItem('musicOn', state.musicOn);
+            if (state.musicOn) {
+                startMusic();
+            } else {
+                stopMusic();
+            }
+            updateAudioButtons();
+            playSound('click');
+        });
+
+        sfxToggle.addEventListener('click', () => {
+            state.sfxOn = !state.sfxOn;
+            localStorage.setItem('sfxOn', state.sfxOn);
+            updateAudioButtons();
+            if (state.sfxOn) playSound('click');
+        });
+
+        // Inicjalizacja audio przy pierwszej interakcji
+        document.addEventListener('click', function initAudioOnce() {
+            initAudio();
+            if (state.musicOn) startMusic();
+            document.removeEventListener('click', initAudioOnce);
+        }, { once: true });
+
+        updateAudioButtons();
+
+        // ============================================================
+        // 4. NAWIGACJA ZAKŁADEK
+        // ============================================================
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.tab-panel');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                tabBtns.forEach(b => b.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`panel-${tab}`).classList.add('active');
+                state.currentTab = tab;
+                playSound('click');
+                if (tab === 'kariera') renderOffers();
+            });
+        });
+
+        // ============================================================
+        // 5. POWIADOMIENIA (TOAST)
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+            playSound(type === 'success' ? 'success' : type === 'error' ? 'error' : 'notify');
+        }
+
+        // ============================================================
+        // 6. LOGIKA GRY – KARIERA
+        // ============================================================
+
+        // Definicje ofert pracy
+        const jobTemplates = [
+            { title: 'Junior Frontend Developer', company: 'TechSoft', type: 'uop', salary: [5000, 7000], satisfaction: 8 },
+            { title: 'Specjalista ds. marketingu', company: 'BrandHouse', type: 'uop', salary: [5500, 7500], satisfaction: 6 },
+            { title: 'Grafik komputerowy', company: 'Creative Studio', type: 'zlecenie', salary: [3500, 5000], satisfaction: 4 },
+            { title: 'Kierowca kat. B', company: 'LogiTrans', type: 'uop', salary: [4500, 6000], satisfaction: 3 },
+            { title: 'Konsultant telefoniczny', company: 'CallCenter Pro', type: 'zlecenie', salary: [3000, 4200], satisfaction: -2 },
+            { title: 'Tłumacz języka angielskiego', company: 'LinguaExpert', type: 'dzielo', salary: [2800, 4500], satisfaction: 2 },
+            { title: 'Programista Java (B2B)', company: 'FinTech Solutions', type: 'b2b', salary: [9000, 14000], satisfaction: 10 },
+            { title: 'Asystent księgowy', company: 'Audyt24', type: 'uop', salary: [4800, 5800], satisfaction: 5 },
+            { title: 'Copywriter', company: 'ContentLab', type: 'zlecenie', salary: [3200, 4800], satisfaction: 3 },
+            { title: 'Specjalista ds. HR', company: 'PeopleFirst', type: 'uop', salary: [5200, 6800], satisfaction: 7 },
+            { title: 'Tester manualny', company: 'QA Squad', type: 'b2b', salary: [6000, 8500], satisfaction: 6 },
+            { title: 'Recepcjonista/ka', company: 'Hotel Premium', type: 'zlecenie', salary: [3400, 4400], satisfaction: 1 },
+        ];
+
+        const interviewQuestions = [
+            {
+                q: 'Dlaczego chcesz pracować właśnie u nas?',
+                options: [
+                    { t: 'Bo potrzebuję pieniędzy.', s: -5 },
+                    { t: 'Znam Waszą firmę i chcę rozwijać się w obszarze, w którym jesteście liderem.', s: 8 },
+                    { t: 'Nie wiem, wysłałem CV na wszystkie oferty.', s: -8 },
+                ]
+            },
+            {
+                q: 'Jakie są Twoje największe mocne strony?',
+                options: [
+                    { t: 'Dobra organizacja pracy i umiejętność pracy w zespole.', s: 6 },
+                    { t: 'Jestem perfekcjonistą.', s: 2 },
+                    { t: 'Trudno mi wskazać – wolę się uczyć w praktyce.', s: -3 },
+                ]
+            },
+            {
+                q: 'Jakie są Twoje oczekiwania finansowe?',
+                options: [
+                    { t: 'Oczekuję wynagrodzenia zgodnego z rynkiem, np. 6000–7500 zł brutto.', s: 5 },
+                    { t: 'Jest mi obojętne, byleby była praca.', s: -6 },
+                    { t: 'Chcę jak najwięcej.', s: -2 },
+                ]
+            },
+        ];
+
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateOffers(count = 4) {
+            const offers = [];
+            const shuffled = [...jobTemplates].sort(() => Math.random() - 0.5);
+            for (let i = 0; i < Math.min(count, shuffled.length); i++) {
+                const t = shuffled[i];
+                const salary = randomInt(t.salary[0], t.salary[1]);
+                offers.push({
+                    ...t,
+                    id: Date.now() + i,
+                    salaryActual: salary,
+                });
+            }
+            return offers;
+        }
+
+        const offerList = document.getElementById('offerList');
+
+        function renderOffers() {
+            if (!offerList) return;
+            const g = state.game;
+            if (g.employed) {
+                offerList.innerHTML = `<div class="offer-item"><p>✅ Jesteś zatrudniony jako <strong>${g.job.title}</strong> w ${g.job.company}. Możesz nadal przeglądać oferty, ale nie możesz aplikować na kolejne w tej turze.</p></div>`;
+                return;
+            }
+            if (!g.currentOffers.length) {
+                g.currentOffers = generateOffers(4);
+            }
+            offerList.innerHTML = g.currentOffers.map(o => {
+                const badgeClass = {
+                    uop: 'badge-uop', zlecenie: 'badge-zlecenie',
+                    dzielo: 'badge-dzielo', b2b: 'badge-b2b'
+                }[o.type] || 'badge-uop';
+                const typeLabel = {
+                    uop: 'Umowa o pracę', zlecenie: 'Umowa zlecenia',
+                    dzielo: 'Umowa o dzieło', b2b: 'B2B'
+                }[o.type];
+                return `
+                    <div class="offer-item" data-id="${o.id}">
+                        <div class="offer-header">
+                            <div>
+                                <div class="offer-title">${o.title}</div>
+                                <div class="offer-meta">
+                                    <span>🏢 ${o.company}</span>
+                                    <span>💰 ${o.salaryActual} zł</span>
+                                </div>
+                            </div>
+                            <span class="offer-badge ${badgeClass}">${typeLabel}</span>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary btn-sm apply-btn" data-id="${o.id}">📨 Aplikuj</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Podpięcie zdarzeń
+            document.querySelectorAll('.apply-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = Number(btn.dataset.id);
+                    applyForJob(id);
+                });
+            });
+        }
+
+        function applyForJob(id) {
+            const g = state.game;
+            if (g.employed) {
+                showToast('Już jesteś zatrudniony w tym miesiącu!', 'error');
+                return;
+            }
+            const offer = g.currentOffers.find(o => o.id === id);
+            if (!offer) return;
+
+            // Losowa szansa na rozmowę (80%)
+            if (Math.random() < 0.2) {
+                showToast('Niestety, Twoja aplikacja została odrzucona na etapie selekcji.', 'error');
+                playSound('error');
+                return;
+            }
+
+            // Rozpocznij rozmowę kwalifikacyjną
+            const q = interviewQuestions[randomInt(0, interviewQuestions.length - 1)];
+            g.activeInterview = { offer, question: q };
+            showInterview(q, offer);
+            playSound('notify');
+        }
+
+        const interviewCard = document.getElementById('interviewCard');
+        const interviewQuestion = document.getElementById('interviewQuestion');
+        const interviewOptions = document.getElementById('interviewOptions');
+
+        function showInterview(q, offer) {
+            interviewCard.style.display = 'block';
+            interviewQuestion.textContent = `Rozmowa o stanowisko: ${offer.title} w ${offer.company}. ${q.q}`;
+            interviewOptions.innerHTML = q.options.map((opt, i) =>
+                `<button class="btn btn-secondary" data-index="${i}">${opt.t}</button>`
+            ).join('');
+
+            document.querySelectorAll('#interviewOptions .btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.index);
+                    resolveInterview(idx, q, offer);
+                });
+            });
+
+            interviewCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resolveInterview(optionIndex, question, offer) {
+            const g = state.game;
+            const option = question.options[optionIndex];
+            const satisfactionChange = option.s + Math.floor(offer.satisfaction / 2);
+            g.satisfaction = Math.max(0, Math.min(100, g.satisfaction + satisfactionChange));
+            g.employed = true;
+            g.job = offer;
+            g.savings += Math.floor(offer.salaryActual * 0.3); // uproszczone oszczędności
+
+            interviewCard.style.display = 'none';
+
+            if (satisfactionChange > 0) {
+                showToast(`🎉 Zdobyłeś pracę! ${offer.title} w ${offer.company}. Satysfakcja +${satisfactionChange}.`, 'success');
+                playSound('success');
+            } else {
+                showToast(`Udało się, ale warunki nie są idealne. Satysfakcja ${satisfactionChange > 0 ? '+' : ''}${satisfactionChange}.`, 'info');
+                playSound('notify');
+            }
+
+            updateGameUI();
+            renderOffers();
+        }
+
+        function nextMonth() {
+            const g = state.game;
+            if (g.month >= g.maxMonths) {
+                showToast('Koniec symulacji! Podsumowanie poniżej.', 'info');
+                return;
+            }
+            g.month++;
+            g.employed = false;
+            g.job = null;
+            g.currentOffers = generateOffers(4);
+
+            // Losowe zdarzenie
+            const eventRoll = Math.random();
+            if (eventRoll < 0.2) {
+                g.savings -= 300;
+                g.satisfaction = Math.max(0, g.satisfaction - 5);
+                showToast('Nieprzewidziany wydatek: -300 zł, satysfakcja -5.', 'error');
+            } else if (eventRoll < 0.4) {
+                g.savings += 500;
+                showToast('Udało się znaleźć dodatkowe zlecenie: +500 zł.', 'success');
+            } else if (eventRoll < 0.55) {
+                g.satisfaction = Math.min(100, g.satisfaction + 5);
+                showToast('Dobry miesiąc – satysfakcja +5.', 'info');
+            }
+
+            updateGameUI();
+            renderOffers();
+            playSound('click');
+        }
+
+        function resetGame() {
+            state.game = {
+                month: 1,
+                satisfaction: 50,
+                savings: 2000,
+                maxMonths: 12,
+                currentOffers: [],
+                activeInterview: null,
+                employed: false,
+                job: null,
+            };
+            interviewCard.style.display = 'none';
+            updateGameUI();
+            renderOffers();
+            showToast('Gra została zresetowana.', 'info');
+        }
+
+        function updateGameUI() {
+            const g = state.game;
+            document.getElementById('gameMonth').textContent = g.month;
+            document.getElementById('gameSatisfaction').textContent = g.satisfaction;
+            document.getElementById('gameSavings').textContent = g.savings;
+            const progress = ((g.month - 1) / g.maxMonths) * 100;
+            document.getElementById('gameProgress').style.width = `${progress}%`;
+        }
+
+        document.getElementById('btnNextMonth').addEventListener('click', nextMonth);
+        document.getElementById('btnResetGame').addEventListener('click', resetGame);
+
+        // Inicjalizacja gry
+        state.game.currentOffers = generateOffers(4);
+        updateGameUI();
+        renderOffers();
+
+        // ============================================================
+        // 7. GENERATOR LISTU MOTYWACYJNEGO
+        // ============================================================
+        document.getElementById('btnGenerateLetter').addEventListener('click', () => {
+            const position = document.getElementById('genPosition').value.trim() || '[Stanowisko]';
+            const company = document.getElementById('genCompany').value.trim() || '[Firma]';
+            const skill = document.getElementById('genSkill').value.trim() || '[Twój atut]';
+            const letter = `Szanowni Państwo,\n\nW odpowiedzi na ogłoszenie o pracę na stanowisku ${position} w ${company}, pragnę wyrazić swoje zainteresowanie tą posadą.\n\nWierzę, że moje doświadczenie i umiejętności doskonale wpisują się w wymagania stawiane kandydatom. W szczególności chciałbym podkreślić, że ${skill}. Jestem przekonany, że ta kompetencja pozwoli mi skutecznie realizować powierzone zadania i wnosić wartość do zespołu ${company}.\n\nJestem zmotywowany do dalszego rozwoju i chętnie podejmę się nowych wyzwań. Będę wdzięczny za możliwość spotkania na rozmowie kwalifikacyjnej, podczas której będę mógł szerzej przedstawić swoją kandydaturę.\n\nZ poważaniem,\n[Twoje Imię i Nazwisko]\n[Telefon]\n[E-mail]`;
+            const el = document.getElementById('generatedLetter');
+            el.textContent = letter;
+            el.style.display = 'block';
+            playSound('success');
+            showToast('Szkic listu motywacyjnego został wygenerowany!', 'success');
+        });
+
+        // ============================================================
+        // 8. INICJALIZACJA DŹWIĘKU PO ZAŁADOWANIU
+        // ============================================================
+        window.addEventListener('load', () => {
+            if (state.musicOn) {
+                // Wymaga interakcji użytkownika – zostanie uruchomione przy pierwszym kliknięciu
+                // (obsłużone przez document.addEventListener('click'...))
+            }
+        });
+
+        // Obsługa błędów audio
+        window.addEventListener('error', (e) => {
+            if (e.message && e.message.includes('AudioContext')) {
+                console.warn('AudioContext wymaga interakcji użytkownika.');
+            }
+        });
+    </script>
+</body>
+</html>
